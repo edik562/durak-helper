@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><title>Durak Helper PRO</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px 12px 32px;background:#111827;color:#fff;font:16px -apple-system,BlinkMacSystemFont,sans-serif}main{max-width:560px;margin:auto}h1{font-size:25px;margin:0}p{color:#cbd5e1;font-size:14px;line-height:1.4}.panel{background:#1f2937;border:1px solid #374151;border-radius:15px;padding:14px;margin:13px 0}h2{font-size:17px;margin:0 0 8px}h3{font-size:13px;color:#cbd5e1;margin:10px 0 5px}.cards{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}.card{min-width:0;height:52px;border-radius:8px;border:2px solid #d1d5db;background:#fff;color:#111827;font-size:14px;font-weight:700}.card small{display:block;font-size:14px}.red{color:#c62840}.card.selected{background:#bbf7d0;border-color:#16a34a}.card:disabled{opacity:.35}.row{display:flex;gap:8px}.row>div{flex:1}label{display:block;font-size:12px;color:#cbd5e1;margin:10px 0 5px}select{width:100%;padding:11px;border-radius:9px;background:#111827;color:white;border:1px solid #4b5563;font-size:16px}button.action{width:100%;padding:13px;margin-top:10px;border:0;border-radius:10px;background:#15803d;color:white;font-size:16px;font-weight:700}button.secondary{background:transparent;border:1px solid #4b5563}.count{color:#86efac}.result{padding:12px;border-radius:10px;background:#123b2d;font-size:14px;line-height:1.5}
+</style></head><body><main>
+<h1>🂡 Durak Helper PRO</h1><p>Подкидной дурак · 1 на 1 · 36 карт</p>
+<div class="panel"><h2>Твои карты: <span class="count" id="count">0 / 6</span></h2><p>Нажми на шесть карт — выбранные станут зелёными.</p>
+<section><h3>♠ Пики</h3><div class="cards"><button class="card black" type="button" data-card="6♠">6<small>♠</small></button><button class="card black" type="button" data-card="7♠">7<small>♠</small></button><button class="card black" type="button" data-card="8♠">8<small>♠</small></button><button class="card black" type="button" data-card="9♠">9<small>♠</small></button><button class="card black" type="button" data-card="10♠">10<small>♠</small></button><button class="card black" type="button" data-card="В♠">В<small>♠</small></button><button class="card black" type="button" data-card="Д♠">Д<small>♠</small></button><button class="card black" type="button" data-card="К♠">К<small>♠</small></button><button class="card black" type="button" data-card="Т♠">Т<small>♠</small></button></div></section><section><h3>♥ Червы</h3><div class="cards"><button class="card red" type="button" data-card="6♥">6<small>♥</small></button><button class="card red" type="button" data-card="7♥">7<small>♥</small></button><button class="card red" type="button" data-card="8♥">8<small>♥</small></button><button class="card red" type="button" data-card="9♥">9<small>♥</small></button><button class="card red" type="button" data-card="10♥">10<small>♥</small></button><button class="card red" type="button" data-card="В♥">В<small>♥</small></button><button class="card red" type="button" data-card="Д♥">Д<small>♥</small></button><button class="card red" type="button" data-card="К♥">К<small>♥</small></button><button class="card red" type="button" data-card="Т♥">Т<small>♥</small></button></div></section><section><h3>♦ Бубны</h3><div class="cards"><button class="card red" type="button" data-card="6♦">6<small>♦</small></button><button class="card red" type="button" data-card="7♦">7<small>♦</small></button><button class="card red" type="button" data-card="8♦">8<small>♦</small></button><button class="card red" type="button" data-card="9♦">9<small>♦</small></button><button class="card red" type="button" data-card="10♦">10<small>♦</small></button><button class="card red" type="button" data-card="В♦">В<small>♦</small></button><button class="card red" type="button" data-card="Д♦">Д<small>♦</small></button><button class="card red" type="button" data-card="К♦">К<small>♦</small></button><button class="card red" type="button" data-card="Т♦">Т<small>♦</small></button></div></section><section><h3>♣ Трефы</h3><div class="cards"><button class="card black" type="button" data-card="6♣">6<small>♣</small></button><button class="card black" type="button" data-card="7♣">7<small>♣</small></button><button class="card black" type="button" data-card="8♣">8<small>♣</small></button><button class="card black" type="button" data-card="9♣">9<small>♣</small></button><button class="card black" type="button" data-card="10♣">10<small>♣</small></button><button class="card black" type="button" data-card="В♣">В<small>♣</small></button><button class="card black" type="button" data-card="Д♣">Д<small>♣</small></button><button class="card black" type="button" data-card="К♣">К<small>♣</small></button><button class="card black" type="button" data-card="Т♣">Т<small>♣</small></button></div></section>
+<div class="row"><div><label for="trump">Козырь</label><select id="trump"><option value="♠">♠ Пики</option><option value="♥">♥ Червы</option><option value="♦">♦ Бубны</option><option value="♣">♣ Трефы</option></select></div><div><label for="opponent">Карт у соперника</label><select id="opponent"><option>6</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div></div>
+<button class="action secondary" id="clear" type="button">Очистить выбор</button></div>
+<div class="panel"><h2>Подсказка</h2><div class="result" id="result">Выбери шесть карт, чтобы получить первую рекомендацию.</div><button class="action" id="analyze" type="button">Анализировать карты</button></div>
+</main>
+<script>
+(function(){
+ const selected=new Set();
+ const buttons=Array.from(document.querySelectorAll('button[data-card]'));
+ const count=document.getElementById('count');
+ const result=document.getElementById('result');
+ function refresh(){
+   count.textContent=selected.size+' / 6';
+   buttons.forEach(b=>{const on=selected.has(b.dataset.card);b.classList.toggle('selected',on);b.disabled=!on&&selected.size>=6;});
+ }
+ buttons.forEach(b=>b.addEventListener('click',function(){
+   const c=this.dataset.card;
+   if(selected.has(c))selected.delete(c);else if(selected.size<6)selected.add(c);
+   refresh();
+ }));
+ document.getElementById('clear').addEventListener('click',()=>{selected.clear();refresh();result.textContent='Выбери шесть карт.';});
+ document.getElementById('analyze').addEventListener('click',()=>{
+   if(selected.size!==6){result.textContent='Нужно выбрать ровно шесть карт. Сейчас выбрано '+selected.size+'.';return;}
+   const t=document.getElementById('trump').value;
+   const vals=['6','7','8','9','10','В','Д','К','Т'];
+   const cards=Array.from(selected);
+   const non=cards.filter(c=>c.slice(-1)!==t).sort((a,b)=>vals.indexOf(a.slice(0,-1))-vals.indexOf(b.slice(0,-1)));
+   const tr=cards.filter(c=>c.slice(-1)===t).sort((a,b)=>vals.indexOf(a.slice(0,-1))-vals.indexOf(b.slice(0,-1)));
+   result.textContent=(non.length?'Старайся избавляться от младших некозырных карт: '+non.slice(0,3).join(', ')+'. ':'У тебя нет некозырных карт — береги козыри. ')+(tr.length?'Козыри на руках: '+tr.join(', ')+'.':'Козырей на руках нет.')+' Это базовая рекомендация, не точный прогноз победы.';
+ });
+ refresh();
+})();
+</script></body></html>
