@@ -1,0 +1,644 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Durak Helper PRO</title>
+<style>
+:root{
+ color-scheme:dark;
+ --panel:#1b2738;
+ --panel2:#243348;
+ --text:#f4f7fb;
+ --muted:#a9b7c9;
+ --green:#32c783;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;padding:16px 12px 40px;
+ background:linear-gradient(160deg,#101827,#172538);
+ color:var(--text);
+ font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+main{max-width:760px;margin:auto}
+h1{font-size:25px}
+h2{font-size:19px;margin:0 0 12px}
+.panel{
+ background:var(--panel);
+ border:1px solid #34445a;
+ border-radius:16px;
+ padding:14px;
+ margin:13px 0;
+}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+button,select{
+ font:inherit;border-radius:10px;
+ border:1px solid #50627a;
+ background:var(--panel2);
+ color:var(--text);
+ padding:11px;min-height:44px;
+}
+button{cursor:pointer;touch-action:manipulation}
+.primary{background:#176d50;border-color:#299c72;font-weight:700}
+.danger{background:#512e39}
+label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px}
+select{width:100%}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(9,minmax(0,1fr));
+ gap:5px;margin-top:12px;
+}
+.card{
+ padding:7px 0;min-width:0;min-height:50px;
+ background:#f6f7fa;color:#172033;
+ border:2px solid transparent;
+ font-weight:800;display:flex;
+ flex-direction:column;align-items:center;justify-content:center;
+}
+.card.red{color:#c63848}
+.card.sel{border-color:var(--green);background:#d9ffec;color:#172033}
+.card small{font-size:11px}
+.muted{color:var(--muted);font-size:13px}
+.list{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
+.mini{
+ background:#f6f7fa;color:#172033;
+ border-radius:8px;padding:7px 10px;font-weight:800;
+}
+.result{
+ padding:13px;border-radius:12px;
+ background:#122e2b;border:1px solid #286a57;
+ margin-top:10px;line-height:1.5;overflow-wrap:anywhere;
+}
+.warn{background:#382b1c;border-color:#80602d}
+.bad{background:#38232b;border-color:#814353}
+.success{background:#12392d;border-color:#32c783}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.best-choice{
+ background:#12392d;
+ border:2px solid #32c783;
+ border-radius:12px;
+ padding:13px;margin:10px 0;
+}
+.best-title{color:#63e6a8;font-weight:800;font-size:17px}
+.best-cards{
+ display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;
+}
+.best-card{
+ background:#e1ffed;color:#12392d;
+ border-radius:9px;padding:9px 13px;
+ font-size:19px;font-weight:900;
+}
+.alternative{
+ background:#243348;border:1px solid #50627a;
+ border-radius:10px;padding:10px;margin:7px 0;
+}
+.alternative strong{color:#fff}
+.score{color:#a9b7c9;font-size:13px}
+.reason{color:#d2e2f1;font-size:13px;margin-top:7px}
+@media(max-width:420px){
+ .grid{gap:3px}
+ .card{font-size:12px;min-height:45px}
+ .panel{padding:11px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>🃏 Durak Helper PRO</h1>
+<p class="muted">Умный помощник · Подкидной дурак · 36 карт · 1 на 1</p>
+
+<section class="panel">
+<h2>1. Мои карты <span class="muted" id="handCount">0/6</span></h2>
+<div class="row">
+<div>
+<label for="trump">Козырная масть</label>
+<select id="trump">
+<option value="♠">♠ Пики</option>
+<option value="♥">♥ Червы</option>
+<option value="♦">♦ Бубны</option>
+<option value="♣">♣ Трефы</option>
+</select>
+</div>
+<div>
+<label for="opp">Фактически карт у соперника</label>
+<select id="opp">
+<option>36</option><option>35</option><option>34</option><option>33</option><option>32</option><option>31</option><option>30</option><option>29</option><option>28</option><option>27</option><option>26</option><option>25</option><option>24</option><option>23</option><option>22</option><option>21</option><option>20</option><option>19</option><option>18</option><option>17</option><option>16</option><option>15</option><option>14</option><option>13</option><option>12</option><option>11</option><option>10</option><option>9</option><option>8</option><option>7</option><option selected>6</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option>
+</select>
+</div>
+</div>
+<p class="muted">Выбери карты своей руки. Нажми на карту, чтобы добавить или убрать её.</p>
+<div id="hand" class="grid"></div>
+<div class="row" style="margin-top:12px">
+<button id="clearHand">Очистить руку</button>
+<button class="primary" id="analyze">Анализировать</button>
+</div>
+<div id="handInfo" class="muted"></div>
+</section>
+
+<section class="panel">
+<h2>2. Карты на столе</h2>
+<p class="muted">Сначала добавляй атакующие карты, затем карты отбоя. Карту отбоя выбирай из своей руки.</p>
+<div class="controls">
+<div>
+<label for="rank">Достоинство</label>
+<select id="rank">
+<option>6</option><option>7</option><option>8</option>
+<option>9</option><option>10</option><option>В</option>
+<option>Д</option><option>К</option><option>Т</option>
+</select>
+</div>
+<div>
+<label for="suit">Масть</label>
+<select id="suit">
+<option value="♠">♠ Пики</option>
+<option value="♥">♥ Червы</option>
+<option value="♦">♦ Бубны</option>
+<option value="♣">♣ Трефы</option>
+</select>
+</div>
+</div>
+<div class="row" style="margin-top:10px">
+<button class="primary" id="addAttack">＋ Атака</button>
+<button id="addCover">＋ Отбой</button>
+</div>
+<p><b>На столе:</b></p>
+<div id="tableCards" class="list"><span class="muted">Пока пусто</span></div>
+<div class="row">
+<button id="undo">Отменить последнее действие</button>
+<button class="primary" id="finishRound">Отбой завершён</button>
+<button class="danger" id="takeTable">Забрать карты</button>
+</div>
+<p class="muted">«Отбой завершён» переносит карты со стола в сброс. «Забрать карты» переносит их в руку защищающегося.</p>
+</section>
+
+<section class="panel">
+<h2>3. Остаток колоды</h2>
+<div class="row">
+<div>
+<label for="ownCount">Фактически карт у меня</label>
+<select id="ownCount">
+<option>36</option><option>35</option><option>34</option><option>33</option><option>32</option><option>31</option><option>30</option><option>29</option><option>28</option><option>27</option><option>26</option><option>25</option><option>24</option><option>23</option><option>22</option><option>21</option><option>20</option><option>19</option><option>18</option><option>17</option><option>16</option><option>15</option><option>14</option><option>13</option><option>12</option><option>11</option><option>10</option><option>9</option><option>8</option><option>7</option><option selected>6</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option>
+</select>
+</div>
+<div>
+<label for="discardCount">Карт в сбросе</label>
+<input id="discardCount" type="number" min="0" max="36" value="0"
+style="width:100%;font:inherit;border-radius:10px;border:1px solid #50627a;background:#243348;color:#f4f7fb;padding:11px;min-height:44px">
+</div>
+</div>
+<div class="result" id="deckInfo">Остаток колоды: 24</div>
+<p class="muted">Открытая нижняя козырная карта уже входит в остаток колоды. Не вычитай её отдельно.</p>
+<hr style="border-color:#34445a;margin:14px 0">
+<h2>Добор после раунда</h2>
+<div class="row">
+<div><label for="drawOwn">Сколько добрал я</label><select id="drawOwn"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+<div><label for="drawOpp">Сколько добрал соперник</label><select id="drawOpp"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+</div>
+<div class="row" style="margin-top:10px">
+<button class="primary" id="applyDraw">Учесть добор</button>
+<button class="danger" id="resetGame">Новая раздача</button>
+</div>
+<p class="muted">Счётчик ведётся по введённым игровым событиям и не считывает игру автоматически.</p>
+</section>
+
+<section class="panel">
+<h2>4. Режим анализа</h2>
+<label for="role">Что сейчас делаешь?</label>
+<select id="role">
+<option value="attack">Я атакую / подкидываю</option>
+<option value="defense">Я защищаюсь</option>
+</select>
+<div id="advice" class="result" aria-live="polite">
+Выбери свои карты и нажми «Анализировать».
+</div>
+</section>
+
+<p class="muted">
+Вероятности — оценки по случайным моделям неизвестной руки соперника.
+Это не гарантия победы и не полный перебор всех будущих ходов.
+</p>
+</main>
+
+<script src="durak-engine.js"></script>
+<script>
+(function(){
+'use strict';
+
+const suits=['♠','♥','♦','♣'];
+const ranks=['6','7','8','9','10','В','Д','К','Т'];
+const power=Object.fromEntries(ranks.map((r,i)=>[r,i]));
+const deck=suits.flatMap(s=>ranks.map(r=>r+s));
+
+let hand=new Set();
+let attacks=[];
+let covers=[];
+let discardCards=[];
+let history=[];
+let ownCount=6;
+let discardCount=0;
+
+function tableCount(){
+ return attacks.length+covers.filter(Boolean).length;
+}
+
+function updateDeckInfo(){
+ ownCount=Number($('ownCount').value);
+ const opponentCount=Number($('opp').value);
+ discardCount=Math.max(0,Number($('discardCount').value)||0);
+ const table=tableCount();
+ const remaining=36-ownCount-opponentCount-table-discardCount;
+ const el=$('deckInfo');
+ if(remaining<0){
+  el.className='result bad';
+  el.textContent='Ошибка учёта: сумма карт превышает 36. Проверь количество в руках, на столе и в сбросе.';
+ }else{
+  el.className='result '+(remaining===0?'success':'');
+  el.textContent='Остаток колоды: '+remaining+' · У меня: '+ownCount+' · У соперника: '+opponentCount+' · На столе: '+table+' · В сбросе: '+discardCount;
+ }
+ updateHandInfo();
+}
+
+function saveHistory(){
+ history.push({
+  hand:[...hand], attacks:[...attacks], covers:[...covers],
+  discardCards:[...discardCards],
+  ownCount:Number($('ownCount').value),
+  opponentCount:Number($('opp').value),
+  discardCount:Number($('discardCount').value)||0
+ });
+ if(history.length>50)history.shift();
+}
+
+function restoreHistory(){
+ if(!history.length){showMessage('Пока нечего отменять.');return;}
+ const s=history.pop();
+ hand=new Set(s.hand); attacks=[...s.attacks]; covers=[...s.covers];
+ discardCards=[...s.discardCards];
+ ownCount=s.ownCount; discardCount=s.discardCount;
+ $('ownCount').value=String(ownCount);
+ $('opp').value=String(s.opponentCount);
+ $('discardCount').value=String(discardCount);
+ renderHand(); renderTable(); updateDeckInfo();
+ showMessage('Последнее действие отменено.','success');
+}
+
+const $=id=>document.getElementById(id);
+const trump=()=>$('trump').value;
+const parse=id=>({id,r:id.slice(0,-1),s:id.slice(-1)});
+const beats=(a,d)=>
+ (d.s===a.s&&power[d.r]>power[a.r])||
+ (d.s===trump()&&a.s!==trump());
+
+function showMessage(message,kind='warn'){
+ $('advice').className='result '+kind;
+ $('advice').textContent=message;
+}
+
+function updateHandInfo(){
+ $('handCount').textContent=hand.size+' выбрано';
+ $('handInfo').textContent=
+ 'Карт в руке: '+hand.size+
+ ' · Козырь: '+trump()+
+ ' · Соперник: '+$('opp').value+' карт';
+}
+
+function renderHand(){
+ $('hand').innerHTML=deck.map(id=>{
+  const c=parse(id);
+  const red=c.s==='♥'||c.s==='♦';
+  return `<button type="button" class="card ${red?'red':''} ${hand.has(id)?'sel':''}" data-id="${id}" aria-pressed="${hand.has(id)}">${c.r}<small>${c.s}</small></button>`;
+ }).join('');
+
+ $('hand').querySelectorAll('[data-id]').forEach(b=>{
+  b.addEventListener('click',()=>{
+   const id=b.dataset.id;
+   if(hand.has(id)){
+    hand.delete(id);
+   }else if(hand.size<36){
+    hand.add(id);
+   }else{
+    showMessage('Нельзя выбрать больше 36 карт.');
+    return;
+   }
+   renderHand();
+  });
+ });
+ updateHandInfo();
+}
+
+function renderTable(){
+ const el=$('tableCards');
+ if(!attacks.length){
+  el.innerHTML='<span class="muted">Пока пусто</span>';
+  return;
+ }
+ el.innerHTML=attacks.map((a,i)=>
+  `<span class="mini">${a} → ${covers[i]||'?'}</span>`
+ ).join('');
+}
+
+function add(which){
+ const id=$('rank').value+$('suit').value;
+
+ if(attacks.includes(id)||covers.includes(id)){
+  showMessage('Эта карта уже находится на столе.');
+  return;
+ }
+
+ if(which==='cover'){
+  const openIndex=attacks.findIndex((a,i)=>!covers[i]);
+  if(openIndex===-1){
+   showMessage('Нет открытой атаки для отбоя. Все атаки уже отбиты.');
+   return;
+  }
+
+  if(!hand.has(id)){
+   showMessage('Выбери карту отбоя, которая есть в твоей руке.');
+   return;
+  }
+
+  const a=parse(attacks[openIndex]);
+  const d=parse(id);
+
+  if(!beats(a,d)){
+   showMessage('Эта карта не бьёт открытую карту атаки.');
+   return;
+  }
+
+  if(ownCount<=0){
+   showMessage('По счётчику у тебя нет карт в руке. Проверь фактическое количество.');
+   return;
+  }
+  saveHistory();
+  hand.delete(id);
+  ownCount--;
+  $('ownCount').value=String(ownCount);
+  covers[openIndex]=id;
+
+ }else{
+  if(attacks.length>=6){
+   showMessage('Максимум 6 атакующих карт.');
+   return;
+  }
+  const userAttacks=$('role').value==='attack';
+  const count=userAttacks?ownCount:Number($('opp').value);
+  if(count<=0){
+   showMessage('У атакующего по счётчику нет карт. Проверь фактическое количество.');
+   return;
+  }
+  saveHistory();
+  if(hand.has(id))hand.delete(id);
+  if(userAttacks){
+   ownCount--;
+   $('ownCount').value=String(ownCount);
+  }else{
+   $('opp').value=String(Number($('opp').value)-1);
+  }
+  attacks.push(id);
+  covers.push(null);
+ }
+
+ renderHand();
+ renderTable();
+
+ if(which==='cover'){
+  showMessage('Отбой добавлен: '+id+'. Карта убрана из руки.','success');
+ }else{
+  showMessage('Атака добавлена: '+id+'.');
+ }
+}
+
+function makeState(){
+ return {
+  hand:[...hand],
+  trump:trump(),
+  opponentCount:Number($('opp').value),
+  discard:[...discardCards],
+  table:attacks.map((attack,i)=>({
+   attack,
+   defense:covers[i]||null
+  }))
+ };
+}
+
+function cardReason(card){
+ const c=parse(card);
+ if(c.s===trump()){
+  return 'Козырь расходуется. Старайся сохранять его для более опасных атак.';
+ }
+ return 'Некозырная карта. Обычно выгоднее сохранить козыри и потратить подходящую карту своей масти.';
+}
+
+function renderDefense(result){
+ const candidates=result.candidates||[];
+
+ if(!candidates.length){
+  showMessage(
+   result.message||'Нет полного варианта отбоя. Рассмотри возможность взять карты.',
+   'warn'
+  );
+  return;
+ }
+
+ // Движок уже сортирует планы по своей оценке.
+ // Берём первый план как основную рекомендацию.
+ const best=candidates[0];
+ const bestCards=best.cards||(best.card?[best.card]:[]);
+ const bestCard=result.bestCard||best.card||bestCards[0];
+
+ let html='';
+
+ html+=`<div class="best-choice">
+  <div class="best-title">★ Лучший вариант защиты</div>
+  <div class="best-cards">
+   ${bestCards.map(c=>`<span class="best-card">${c}</span>`).join('')}
+  </div>
+  <div><b>Первая карта отбоя:</b> ${bestCard||'—'}</div>
+  <div class="score">Оценка плана: ${best.cost??best.score??'не указана'} · Чем ниже оценка, тем предпочтительнее план по эвристике движка.</div>
+  <div class="reason">${bestCard?cardReason(bestCard):''}</div>
+ </div>`;
+
+ if(candidates.length>1){
+  html+='<b>Другие варианты защиты:</b>';
+  candidates.slice(1,8).forEach((c,i)=>{
+   const cards=c.cards||(c.card?[c.card]:[]);
+   html+=`<div class="alternative">
+    <strong>${i+2}. ${cards.join(' · ')||'—'}</strong>
+    <div class="score">Оценка: ${c.cost??c.score??'не указана'}</div>
+   </div>`;
+  });
+ }
+
+ html+='<p class="muted">Сравнение учитывает стоимость потраченных карт и штраф за расход козырей. Это эвристическая оценка, а не гарантия лучшего исхода партии.</p>';
+
+ $('advice').className='result';
+ $('advice').innerHTML=html;
+}
+
+function renderAttack(result){
+ if(!result.candidates||!result.candidates.length){
+  showMessage('Сейчас нет подходящих карт для атаки или подкидывания.');
+  return;
+ }
+
+ const choices=result.candidates.slice(0,8).map((c,i)=>
+  `<span class="mini">${i+1}. ${c.card||'—'} · шанс, что соперник не покроет: ${Math.round((c.estimatedChanceOpponentCannotCover||0)*100)}%</span>`
+ ).join('');
+
+ $('advice').className='result';
+ $('advice').innerHTML=
+  '<b>Варианты атаки:</b>'+
+  '<div class="list">'+choices+'</div>'+
+  '<p class="muted">Оценка учитывает стоимость карты и вероятный отбой.</p>';
+}
+
+function advise(){
+ if(hand.size===0){
+  showMessage('В руке нет карт для анализа.');
+  return;
+ }
+
+ if(!window.DurakEngine){
+  showMessage('Движок не загрузился. Проверь файл durak-engine.js.','bad');
+  return;
+ }
+
+ const role=$('role').value;
+ const state=makeState();
+
+ if(role==='defense'){
+  if(attacks.length===0){
+   showMessage('Добавь атакующую карту на стол.');
+   return;
+  }
+
+  const openAttacks=state.table.filter(x=>!x.defense);
+
+  if(openAttacks.length===0){
+   showMessage(
+    'Защита успешна! Все атакующие карты отбиты. Можно завершать раунд.',
+    'success'
+   );
+   return;
+  }
+ }
+
+ let result;
+
+ try{
+  if(role==='defense'){
+   result=DurakEngine.analyzeDefense(state);
+  }else{
+   result=DurakEngine.analyzeAttack(state,{samples:5000});
+  }
+ }catch(e){
+  showMessage('Ошибка анализа: '+(e&&e.message?e.message:String(e)),'bad');
+  return;
+ }
+
+ if(!result){
+  showMessage('Движок не вернул результат.','bad');
+  return;
+ }
+
+ if(role==='defense'){
+  renderDefense(result);
+ }else{
+  renderAttack(result);
+ }
+}
+
+$('clearHand').addEventListener('click',()=>{
+ hand.clear();
+ renderHand();
+ showMessage('Выбор руки очищен.');
+});
+
+$('analyze').addEventListener('click',advise);
+$('addAttack').addEventListener('click',()=>add('attack'));
+$('addCover').addEventListener('click',()=>add('cover'));
+
+$('undo').addEventListener('click',restoreHistory);
+
+$('finishRound').addEventListener('click',()=>{
+ if(!attacks.length){showMessage('На столе нет карт для завершения отбоя.');return;}
+ if(covers.some(c=>!c)){
+  showMessage('Не все атаки отбиты. Если защищающийся берёт карты, нажми «Забрать карты».');
+  return;
+ }
+ saveHistory();
+ const played=[...attacks,...covers.filter(Boolean)];
+ discardCards.push(...played);
+ discardCount+=played.length;
+ $('discardCount').value=String(discardCount);
+ attacks=[]; covers=[];
+ renderTable(); updateDeckInfo();
+ showMessage('Отбой завершён: карты перенесены в сброс.','success');
+});
+
+$('takeTable').addEventListener('click',()=>{
+ if(!attacks.length){showMessage('На столе нет карт.');return;}
+ saveHistory();
+ const cards=[...attacks,...covers.filter(Boolean)];
+ const n=cards.length;
+ if($('role').value==='defense'){
+  ownCount+=n;
+  $('ownCount').value=String(ownCount);
+  cards.forEach(c=>hand.add(c));
+ }else{
+  $('opp').value=String(Number($('opp').value)+n);
+ }
+ attacks=[]; covers=[];
+ renderHand(); renderTable(); updateDeckInfo();
+ showMessage('Карты забраны защищающимся. Количество карт обновлено.','success');
+});
+
+$('applyDraw').addEventListener('click',()=>{
+ const drawOwn=Number($('drawOwn').value), drawOpp=Number($('drawOpp').value);
+ const remaining=36-Number($('ownCount').value)-Number($('opp').value)-tableCount()-Number($('discardCount').value||0);
+ if(drawOwn+drawOpp>remaining){
+  showMessage('Нельзя добрать больше карт, чем осталось в колоде.','bad');return;
+ }
+ if(drawOwn>Math.max(0,6-Number($('ownCount').value)) ||
+    drawOpp>Math.max(0,6-Number($('opp').value))){
+  showMessage('При обычном доборе игрок добирает только до 6 карт. Проверь введённые значения.','bad');return;
+ }
+ saveHistory();
+ ownCount=Number($('ownCount').value)+drawOwn;
+ $('ownCount').value=String(ownCount);
+ $('opp').value=String(Number($('opp').value)+drawOpp);
+ $('drawOwn').value='0'; $('drawOpp').value='0';
+ updateDeckInfo();
+ showMessage('Добор учтён. Остаток колоды пересчитан.','success');
+});
+
+$('resetGame').addEventListener('click',()=>{
+ saveHistory();
+ hand.clear(); attacks=[]; covers=[]; discardCards=[];
+ ownCount=6; discardCount=0;
+ $('ownCount').value='6'; $('opp').value='6'; $('discardCount').value='0';
+ $('drawOwn').value='0'; $('drawOpp').value='0';
+ renderHand(); renderTable(); updateDeckInfo();
+ showMessage('Новая раздача: у каждого по 6 карт, в колоде 24.','success');
+});
+
+$('role').addEventListener('change',()=>{
+ showMessage('Режим изменён. Атаки списываются с руки атакующего; отбои — с твоей руки.');
+});
+
+$('trump').addEventListener('change',updateHandInfo);
+$('opp').addEventListener('change',updateDeckInfo);
+$('ownCount').addEventListener('change',updateDeckInfo);
+$('discardCount').addEventListener('change',updateDeckInfo);
+
+renderHand();
+renderTable();
+updateDeckInfo();
+
+})();
+</script>
+</body>
+</html>
