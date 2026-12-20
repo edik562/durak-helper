@@ -1,5 +1,5 @@
 
-/* Durak Helper PRO — strategic engine v2.0.0
+/* Durak Helper PRO — strategic engine v2.1.0
  * Classic 1v1 podkidnoy durak, 36 cards.
  */
 (function (root) {
@@ -12,11 +12,14 @@
   const rank = c => String(c||'').slice(0,-1);
   const suit = c => String(c||'').slice(-1);
   const valid = c => RANKS.includes(rank(c)) && SUITS.includes(suit(c));
+
   const cost = (c,t) => RV[rank(c)]+1+(suit(c)===t?5:0);
+
   const beats = (a,d,t) => valid(a)&&valid(d)&&(
     (suit(a)===suit(d)&&RV[rank(d)]>RV[rank(a)]) ||
     (suit(d)===t&&suit(a)!==t)
   );
+
   const uniq = a => [...new Set(a||[])];
 
   function normalize(state={}) {
@@ -24,11 +27,13 @@
     const table=(state.table||[])
       .map(x=>({attack:x.attack,defense:x.defense||null}))
       .filter(x=>valid(x.attack));
+
     const used=new Set([
       ...hand,
       ...table.flatMap(x=>[x.attack,x.defense].filter(Boolean)),
       ...(state.discard||[])
     ]);
+
     return {
       hand,
       trump:SUITS.includes(state.trump)?state.trump:'♠',
@@ -49,13 +54,17 @@
   function coverPlans(hand,table,trump,limit=12) {
     const open=table.filter(x=>!x.defense);
     const out=[];
+
     function walk(i,left,chosen,spent) {
       if(out.length>=limit*4)return;
+
       if(i===open.length) {
         out.push({cards:chosen.slice(),left:left.slice(),cost:spent});
         return;
       }
+
       const a=open[i].attack;
+
       for(const d of left) {
         if(beats(a,d,trump))
           walk(i+1,left.filter(x=>x!==d),
@@ -63,6 +72,7 @@
             spent+cost(d,trump));
       }
     }
+
     walk(0,hand.slice(),[],0);
     return out.sort((a,b)=>a.cost-b.cost).slice(0,limit);
   }
@@ -70,32 +80,40 @@
   function rng(seed) {
     let x=seed|0;
     return ()=>{
-      x^=x<<13; x^=x>>>17; x^=x<<5;
+      x^=x<<13;
+      x^=x>>>17;
+      x^=x<<5;
       return (x>>>0)/4294967296;
     };
   }
 
   function sampleHands(available,n,size,seed) {
     const random=rng(seed),out=[];
+
     for(let k=0;k<n;k++) {
       const a=available.slice();
+
       for(let i=a.length-1;i>0;i--) {
         const j=Math.floor(random()*(i+1));
         [a[i],a[j]]=[a[j],a[i]];
       }
+
       out.push(a.slice(0,size));
     }
+
     return out;
   }
 
   function attackAnalysis(s,options={}) {
     const samples=Math.max(200,Math.min(12000,
       Number(options.samples)||2500));
+
     const candidates=s.hand.filter(c=>
       !s.table.length ||
       s.table.some(t=>rank(t.attack)===rank(c)||
         (t.defense&&rank(t.defense)===rank(c)))
     );
+
     const unknown=deck().filter(c=>!s.used.has(c));
     const hands=sampleHands(
       unknown,samples,Math.min(s.opponentCount,unknown.length),137
@@ -115,6 +133,7 @@
       const p=noCover/samples;
       const avg=coverCost/Math.max(1,samples-noCover);
       const own=cost(card,s.trump);
+
       const score=p*18+(1-p)*Math.min(12,avg*.65)
         -own*.55-(throwChance/samples)*3;
 
@@ -135,19 +154,27 @@
       estimatedOpponentThrowChance:
         scored[0]?.estimatedOpponentThrowChance||0,
       mode:'attack',
-      version:'2.0.0'
+      version:'2.1.0'
     };
   }
 
   function defenseAnalysis(s) {
     const plans=coverPlans(s.hand,s.table,s.trump,12).map(p=>{
-      const quality=p.left.reduce(
-        (v,c)=>v+cost(c,s.trump),0
-      )+p.left.length*2;
+
+      // Считаем стоимость именно потраченных карт.
+      // Чем дешевле отбой, тем лучше.
+      const spentCost=p.cards.reduce(
+        (v,x)=>v+cost(x.defense,s.trump),0
+      );
+
+      // Дополнительный штраф за расход козырей.
       const trumpSpent=p.cards.filter(
         x=>suit(x.defense)===s.trump
       ).length;
-      return {...p,score:quality+trumpSpent*8};
+
+      const score=spentCost+trumpSpent*8;
+
+      return {...p,score};
     }).sort((a,b)=>a.score-b.score);
 
     const best=plans[0];
@@ -157,7 +184,7 @@
         bestCard:null,bestCards:[],candidates:[],
         mode:'finish',
         message:'Все открытые атаки покрыты. Проверь, закончилась ли подача.',
-        version:'2.0.0'
+        version:'2.1.0'
       };
 
     return {
@@ -170,13 +197,14 @@
         plan:p.cards
       })),
       mode:'defense',
-      version:'2.0.0'
+      version:'2.1.0'
     };
   }
 
   function analyze(state,options={}) {
     const s=normalize(state);
     const role=options.role||'attack';
+
     return role==='defense'||s.table.some(x=>!x.defense)
       ?defenseAnalysis(s)
       :attackAnalysis(s,options);
@@ -192,7 +220,7 @@
   }
 
   const api={
-    version:'2.0.0',
+    version:'2.1.0',
     deck,normalize,beats,analyze,
     analyzeAttack:(s,o)=>attackAnalysis(normalize(s),o),
     analyzeDefense:s=>defenseAnalysis(normalize(s)),
@@ -200,6 +228,7 @@
   };
 
   root.DurakEngine=api;
+
   if(typeof module!=='undefined'&&module.exports)
     module.exports=api;
 
