@@ -7,33 +7,102 @@
 <meta name="theme-color" content="#101827">
 <title>Durak Helper PRO</title>
 <style>
-:root{color-scheme:dark;--panel:#1b2738;--panel2:#243348;--text:#f4f7fb;--muted:#a9b7c9;--green:#32c783}
+:root{
+ color-scheme:dark;
+ --panel:#1b2738;
+ --panel2:#243348;
+ --text:#f4f7fb;
+ --muted:#a9b7c9;
+ --green:#32c783;
+}
 *{box-sizing:border-box}
-body{margin:0;padding:16px 12px 40px;background:linear-gradient(160deg,#101827,#172538);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{
+ margin:0;padding:16px 12px 40px;
+ background:linear-gradient(160deg,#101827,#172538);
+ color:var(--text);
+ font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
 main{max-width:760px;margin:auto}
-h1{font-size:25px}h2{font-size:19px;margin:0 0 12px}
-.panel{background:var(--panel);border:1px solid #34445a;border-radius:16px;padding:14px;margin:13px 0}
+h1{font-size:25px}
+h2{font-size:19px;margin:0 0 12px}
+.panel{
+ background:var(--panel);
+ border:1px solid #34445a;
+ border-radius:16px;
+ padding:14px;
+ margin:13px 0;
+}
 .row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1}
-button,select{font:inherit;border-radius:10px;border:1px solid #50627a;background:var(--panel2);color:var(--text);padding:11px;min-height:44px}
+button,select{
+ font:inherit;border-radius:10px;
+ border:1px solid #50627a;
+ background:var(--panel2);
+ color:var(--text);
+ padding:11px;min-height:44px;
+}
 button{cursor:pointer;touch-action:manipulation}
 .primary{background:#176d50;border-color:#299c72;font-weight:700}
 .danger{background:#512e39}
 label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px}
 select{width:100%}
-.grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin-top:12px}
-.card{padding:7px 0;min-width:0;min-height:50px;background:#f6f7fa;color:#172033;border:2px solid transparent;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.card.red{color:#c63848}.card.sel{border-color:var(--green);background:#d9ffec;color:#172033}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(9,minmax(0,1fr));
+ gap:5px;margin-top:12px;
+}
+.card{
+ padding:7px 0;min-width:0;min-height:50px;
+ background:#f6f7fa;color:#172033;
+ border:2px solid transparent;
+ font-weight:800;display:flex;
+ flex-direction:column;align-items:center;justify-content:center;
+}
+.card.red{color:#c63848}
+.card.sel{border-color:var(--green);background:#d9ffec;color:#172033}
 .card small{font-size:11px}
 .muted{color:var(--muted);font-size:13px}
 .list{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
-.mini{background:#f6f7fa;color:#172033;border-radius:8px;padding:7px 10px;font-weight:800}
-.result{padding:13px;border-radius:12px;background:#122e2b;border:1px solid #286a57;margin-top:10px;line-height:1.5;overflow-wrap:anywhere}
+.mini{
+ background:#f6f7fa;color:#172033;
+ border-radius:8px;padding:7px 10px;font-weight:800;
+}
+.result{
+ padding:13px;border-radius:12px;
+ background:#122e2b;border:1px solid #286a57;
+ margin-top:10px;line-height:1.5;overflow-wrap:anywhere;
+}
 .warn{background:#382b1c;border-color:#80602d}
 .bad{background:#38232b;border-color:#814353}
 .success{background:#12392d;border-color:#32c783}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-@media(max-width:420px){.grid{gap:3px}.card{font-size:12px;min-height:45px}.panel{padding:11px}}
+.best-choice{
+ background:#12392d;
+ border:2px solid #32c783;
+ border-radius:12px;
+ padding:13px;margin:10px 0;
+}
+.best-title{color:#63e6a8;font-weight:800;font-size:17px}
+.best-cards{
+ display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;
+}
+.best-card{
+ background:#e1ffed;color:#12392d;
+ border-radius:9px;padding:9px 13px;
+ font-size:19px;font-weight:900;
+}
+.alternative{
+ background:#243348;border:1px solid #50627a;
+ border-radius:10px;padding:10px;margin:7px 0;
+}
+.alternative strong{color:#fff}
+.score{color:#a9b7c9;font-size:13px}
+.reason{color:#d2e2f1;font-size:13px;margin-top:7px}
+@media(max-width:420px){
+ .grid{gap:3px}
+ .card{font-size:12px;min-height:45px}
+ .panel{padding:11px}
+}
 </style>
 </head>
 <body>
@@ -116,7 +185,10 @@ select{width:100%}
 </div>
 </section>
 
-<p class="muted">Вероятности — оценки по случайным моделям неизвестной руки соперника. Это не гарантия победы и не полный перебор всех будущих ходов.</p>
+<p class="muted">
+Вероятности — оценки по случайным моделям неизвестной руки соперника.
+Это не гарантия победы и не полный перебор всех будущих ходов.
+</p>
 </main>
 
 <script src="durak-engine.js"></script>
@@ -136,7 +208,6 @@ let covers=[];
 const $=id=>document.getElementById(id);
 const trump=()=>$('trump').value;
 const parse=id=>({id,r:id.slice(0,-1),s:id.slice(-1)});
-
 const beats=(a,d)=>
  (d.s===a.s&&power[d.r]>power[a.r])||
  (d.s===trump()&&a.s!==trump());
@@ -199,7 +270,6 @@ function add(which){
 
  if(which==='cover'){
   const openIndex=attacks.findIndex((a,i)=>!covers[i]);
-
   if(openIndex===-1){
    showMessage('Нет открытой атаки для отбоя. Все атаки уже отбиты.');
    return;
@@ -226,11 +296,9 @@ function add(which){
    showMessage('Максимум 6 атакующих карт.');
    return;
   }
-
   if(hand.has(id)){
    hand.delete(id);
   }
-
   attacks.push(id);
   covers.push(null);
  }
@@ -258,6 +326,77 @@ function makeState(){
  };
 }
 
+function cardReason(card){
+ const c=parse(card);
+ if(c.s===trump()){
+  return 'Козырь расходуется. Старайся сохранять его для более опасных атак.';
+ }
+ return 'Некозырная карта. Обычно выгоднее сохранить козыри и потратить подходящую карту своей масти.';
+}
+
+function renderDefense(result){
+ const candidates=result.candidates||[];
+
+ if(!candidates.length){
+  showMessage(
+   result.message||'Нет полного варианта отбоя. Рассмотри возможность взять карты.',
+   'warn'
+  );
+  return;
+ }
+
+ // Движок уже сортирует планы по своей оценке.
+ // Берём первый план как основную рекомендацию.
+ const best=candidates[0];
+ const bestCards=best.cards||(best.card?[best.card]:[]);
+ const bestCard=result.bestCard||best.card||bestCards[0];
+
+ let html='';
+
+ html+=`<div class="best-choice">
+  <div class="best-title">★ Лучший вариант защиты</div>
+  <div class="best-cards">
+   ${bestCards.map(c=>`<span class="best-card">${c}</span>`).join('')}
+  </div>
+  <div><b>Первая карта отбоя:</b> ${bestCard||'—'}</div>
+  <div class="score">Оценка плана: ${best.cost??best.score??'не указана'} · Чем ниже оценка, тем предпочтительнее план по эвристике движка.</div>
+  <div class="reason">${bestCard?cardReason(bestCard):''}</div>
+ </div>`;
+
+ if(candidates.length>1){
+  html+='<b>Другие варианты защиты:</b>';
+  candidates.slice(1,8).forEach((c,i)=>{
+   const cards=c.cards||(c.card?[c.card]:[]);
+   html+=`<div class="alternative">
+    <strong>${i+2}. ${cards.join(' · ')||'—'}</strong>
+    <div class="score">Оценка: ${c.cost??c.score??'не указана'}</div>
+   </div>`;
+  });
+ }
+
+ html+='<p class="muted">Сравнение учитывает стоимость потраченных карт и штраф за расход козырей. Это эвристическая оценка, а не гарантия лучшего исхода партии.</p>';
+
+ $('advice').className='result';
+ $('advice').innerHTML=html;
+}
+
+function renderAttack(result){
+ if(!result.candidates||!result.candidates.length){
+  showMessage('Сейчас нет подходящих карт для атаки или подкидывания.');
+  return;
+ }
+
+ const choices=result.candidates.slice(0,8).map((c,i)=>
+  `<span class="mini">${i+1}. ${c.card||'—'} · шанс, что соперник не покроет: ${Math.round((c.estimatedChanceOpponentCannotCover||0)*100)}%</span>`
+ ).join('');
+
+ $('advice').className='result';
+ $('advice').innerHTML=
+  '<b>Варианты атаки:</b>'+
+  '<div class="list">'+choices+'</div>'+
+  '<p class="muted">Оценка учитывает стоимость карты и вероятный отбой.</p>';
+}
+
 function advise(){
  if(hand.size===0){
   showMessage('В руке нет карт для анализа.');
@@ -280,7 +419,6 @@ function advise(){
 
   const openAttacks=state.table.filter(x=>!x.defense);
 
-  // Все атаки уже накрыты — защита завершена.
   if(openAttacks.length===0){
    showMessage(
     'Защита успешна! Все атакующие карты отбиты. Можно завершать раунд.',
@@ -309,37 +447,9 @@ function advise(){
  }
 
  if(role==='defense'){
-  if(!result.candidates||!result.candidates.length){
-   showMessage(result.message||'Нет полного варианта отбоя. Рассмотри возможность взять карты.');
-   return;
-  }
-
-  const choices=result.candidates.slice(0,8).map((c,i)=>{
-   const cards=c.cards||(c.card?[c.card]:[]);
-   return `<span class="mini">${i+1}. ${cards.join(', ')||'—'}</span>`;
-  }).join('');
-
-  $('advice').className='result';
-  $('advice').innerHTML=
-   '<b>Варианты защиты:</b>'+
-   '<div class="list">'+choices+'</div>'+
-   '<p class="muted">Есть открытые атаки. Сравни доступные варианты отбоя.</p>';
-
+  renderDefense(result);
  }else{
-  if(!result.candidates||!result.candidates.length){
-   showMessage('Сейчас нет подходящих карт для атаки или подкидывания.');
-   return;
-  }
-
-  const choices=result.candidates.slice(0,8).map((c,i)=>
-   `<span class="mini">${i+1}. ${c.card||'—'} · шанс, что соперник не покроет: ${Math.round((c.estimatedChanceOpponentCannotCover||0)*100)}%</span>`
-  ).join('');
-
-  $('advice').className='result';
-  $('advice').innerHTML=
-   '<b>Варианты атаки:</b>'+
-   '<div class="list">'+choices+'</div>'+
-   '<p class="muted">Оценка учитывает стоимость карты и вероятный отбой.</p>';
+  renderAttack(result);
  }
 }
 
